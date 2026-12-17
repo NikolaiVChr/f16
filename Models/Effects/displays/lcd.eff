@@ -265,11 +265,11 @@ Author: Nikolai V. Chr.
 			</vertex-program-two-side>
 			<program>
 				<vertex-shader n="0">Aircraft/f16/Shaders/displays/lcd.vert</vertex-shader>
-				<vertex-shader n="1">Shaders/shadows-include.vert</vertex-shader>
+				<vertex-shader n="1">Aircraft/f16/Shaders/f16-shadows-include.vert</vertex-shader>
 				<fragment-shader n="0">Aircraft/f16/Shaders/displays/lcd.frag</fragment-shader>
 				<fragment-shader n="1">Shaders/noise.frag</fragment-shader>
 				<fragment-shader n="2">Shaders/filters-ALS.frag</fragment-shader>				
-				<fragment-shader n="3">Shaders/shadows-include.frag</fragment-shader>
+				<fragment-shader n="3">Aircraft/f16/Shaders/f16-shadows-include.frag</fragment-shader>
 			</program>
 			<!-- BEGIN shadows include -->
            <uniform>

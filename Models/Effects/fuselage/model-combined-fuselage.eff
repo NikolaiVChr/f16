@@ -147,15 +147,15 @@ Modifications author: Nikolai V. Chr.
 		<pass>
 			<program>
 				<vertex-shader n="0">Aircraft/f16/Shaders/fuselage/model-combined-fuselage-ALS.vert</vertex-shader>
-				<vertex-shader n="1">Aircraft/f16/Shaders/shadows-include.vert</vertex-shader>
+				<vertex-shader n="1">Aircraft/f16/Shaders/f16-shadows-include.vert</vertex-shader>
 				<fragment-shader n="0">Aircraft/f16/Shaders/fuselage/model-combined-fuselage-ALS-v1.frag</fragment-shader>
 				<fragment-shader n="1">Shaders/cloud-shadowfunc.frag</fragment-shader>
 				<fragment-shader n="2">Shaders/hazes.frag</fragment-shader>
 				<fragment-shader n="3">Shaders/secondary_lights.frag</fragment-shader>
 				<fragment-shader n="4">Shaders/noise.frag</fragment-shader>
 				<fragment-shader n="5">Shaders/filters-ALS.frag</fragment-shader>
-				<fragment-shader n="6">Aircraft/f16/Shaders/shadows-include.frag</fragment-shader>
-				<fragment-shader n="7">Aircraft/f16/Shaders/clustered-include.frag</fragment-shader>
+				<fragment-shader n="6">Aircraft/f16/Shaders/f16-shadows-include.frag</fragment-shader>
+				<fragment-shader n="7">Aircraft/f16/Shaders/f16-clustered-include.frag</fragment-shader>
 			</program>
 			<!-- BEGIN shadows include -->
 			<uniform>
@@ -1483,15 +1483,15 @@ Modifications author: Nikolai V. Chr.
 		<pass>
 			<program>
 				<vertex-shader n="0">Aircraft/f16/Shaders/fuselage/model-combined-fuselage-ALS.vert</vertex-shader>
-				<vertex-shader n="1">Aircraft/f16/Shaders/shadows-include.vert</vertex-shader>
+				<vertex-shader n="1">Aircraft/f16/Shaders/f16-shadows-include.vert</vertex-shader>
 				<fragment-shader n="0">Aircraft/f16/Shaders/fuselage/model-combined-fuselage-ALS.frag</fragment-shader>
 				<fragment-shader n="1">Shaders/cloud-shadowfunc.frag</fragment-shader>
 				<fragment-shader n="2">Shaders/hazes.frag</fragment-shader>
 				<fragment-shader n="3">Shaders/secondary_lights.frag</fragment-shader>
 				<fragment-shader n="4">Shaders/noise.frag</fragment-shader>
 				<fragment-shader n="5">Shaders/filters-ALS.frag</fragment-shader>
-				<fragment-shader n="6">Aircraft/f16/Shaders/shadows-include.frag</fragment-shader>
-				<fragment-shader n="7">Aircraft/f16/Shaders/clustered-include.frag</fragment-shader>
+				<fragment-shader n="6">Aircraft/f16/Shaders/f16-shadows-include.frag</fragment-shader>
+				<fragment-shader n="7">Aircraft/f16/Shaders/f16-clustered-include.frag</fragment-shader>
 			</program>
 			<!-- BEGIN shadows include -->
 			<uniform>
@@ -2813,11 +2813,11 @@ Modifications author: Nikolai V. Chr.
 		<pass>
 			<program>
 				<vertex-shader n="0">Aircraft/f16/Shaders/fuselage/model-combined-fuselage.vert</vertex-shader>
-				<vertex-shader n="1">Aircraft/f16/Shaders/shadows-include.vert</vertex-shader>
+				<vertex-shader n="1">Aircraft/f16/Shaders/f16-shadows-include.vert</vertex-shader>
 				<fragment-shader n="0">Shaders/include_fog.frag</fragment-shader>
 				<fragment-shader n="1">Aircraft/f16/Shaders/fuselage/model-combined-fuselage.frag</fragment-shader>
-				<fragment-shader n="2">Aircraft/f16/Shaders/shadows-include.frag</fragment-shader>
-				<fragment-shader n="3">Aircraft/f16/Shaders/clustered-include.frag</fragment-shader>
+				<fragment-shader n="2">Aircraft/f16/Shaders/f16-shadows-include.frag</fragment-shader>
+				<fragment-shader n="3">Aircraft/f16/Shaders/f16-clustered-include.frag</fragment-shader>
 			</program>
 			<!-- BEGIN shadows include -->
 			<uniform>
