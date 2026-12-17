@@ -13,10 +13,15 @@ const vec2 BAND_BOTTOM_LEFT = vec2(BAND_SIZE);
 const vec2 BAND_TOP_RIGHT   = vec2(1.0 - BAND_SIZE);
 
 // Ideally these should be passed as an uniform, but we don't support uniform
-// arrays yet
-const vec2 uv_shifts[4] = vec2[4](
-    vec2(0.0, 0.0), vec2(0.5, 0.0),
-    vec2(0.0, 0.5), vec2(0.5, 0.5));
+// arrays yet. Intel's Windows GL driver rejects "const array = type[N](...)"
+// array constructor initializers, so use a lookup function instead.
+vec2 uvShift(int n)
+{
+    if (n == 0) return vec2(0.0, 0.0);
+    else if (n == 1) return vec2(0.5, 0.0);
+    else if (n == 2) return vec2(0.0, 0.5);
+    else return vec2(0.5, 0.5);
+}
 const vec2 uv_factor = vec2(0.5, 0.5);
 
 
@@ -81,7 +86,7 @@ float sampleCascade(int n)
 {
     vec4 pos = lightSpacePos[n];
     pos.xy *= uv_factor;
-    pos.xy += uv_shifts[n];
+    pos.xy += uvShift(n);
     return sampleOptimizedPCF(pos);
 }
 
