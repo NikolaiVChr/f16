@@ -224,13 +224,13 @@
       </vertex-program-two-side>
       <program>
         <vertex-shader>Shaders/model-interior-ALS-detailed.vert</vertex-shader>
-        <vertex-shader>Shaders/shadows-include.vert</vertex-shader>
+        <vertex-shader>Aircraft/f16/Shaders/f16-shadows-include.vert</vertex-shader>
         <fragment-shader>Shaders4/model-interior-ALS-detailed.frag</fragment-shader>
         <fragment-shader>Shaders/secondary_lights.frag</fragment-shader>
         <fragment-shader>Shaders/noise.frag</fragment-shader>
         <fragment-shader>Shaders/filters-ALS.frag</fragment-shader>
-        <fragment-shader>Shaders/shadows-include.frag</fragment-shader>
-        <fragment-shader>Shaders/clustered-include.frag</fragment-shader>
+        <fragment-shader>Aircraft/f16/Shaders/f16-shadows-include.frag</fragment-shader>
+        <fragment-shader>Aircraft/f16/Shaders/f16-clustered-include.frag</fragment-shader>
       </program>
       <!-- BEGIN shadows include -->
       <uniform>
@@ -836,15 +836,15 @@
         <use>vertex-program-two-side</use>
       </vertex-program-two-side>
       <program>
-        <vertex-shader>Shaders/model-interior-ALS-base.vert</vertex-shader>
-        <vertex-shader>Shaders/shadows-include.vert</vertex-shader>
+        <vertex-shader>Aircraft/f16/Shaders/f16-model-interior-ALS-base.vert</vertex-shader>
+        <vertex-shader>Aircraft/f16/Shaders/f16-shadows-include.vert</vertex-shader>
         <fragment-shader>Shaders4/model-interior-ALS-base.frag</fragment-shader>
         <fragment-shader>Shaders/hazes.frag</fragment-shader>
         <fragment-shader>Shaders/secondary_lights.frag</fragment-shader>
         <fragment-shader>Shaders/noise.frag</fragment-shader>
         <fragment-shader>Shaders/filters-ALS.frag</fragment-shader>
-        <fragment-shader>Shaders/shadows-include.frag</fragment-shader>
-        <fragment-shader>Shaders/clustered-include.frag</fragment-shader>
+        <fragment-shader>Aircraft/f16/Shaders/f16-shadows-include.frag</fragment-shader>
+        <fragment-shader>Aircraft/f16/Shaders/f16-clustered-include.frag</fragment-shader>
       </program>
       <!-- BEGIN shadows include -->
       <uniform>
