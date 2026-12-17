@@ -15,11 +15,11 @@
     <year type="string">2019</year>
    </livery>
    <livery-logo>
-    <texture>Liveries/block50/turkish.logos.png</texture>
+    <texture>Liveries/Block50/turkish.logos.png</texture>
    </livery-logo>
 
    <livery-patch>
-            <texture>Liveries/Block30/patch.132filo.png</texture>
+            <texture>Liveries/Block30/patch.132Filo.png</texture>
     </livery-patch>
 
     <livery-pod>

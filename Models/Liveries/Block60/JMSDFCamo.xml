@@ -5,7 +5,7 @@
         <model> 
             <livery>
                 <name type="string">Digital Camo "Salmon" (Fictional)</name>
-                <texture type="string">Liveries/Block60/JMSDFcamo.png</texture>
+                <texture type="string">Liveries/Block60/JMSDFCamo.png</texture>
                 <owner type="string">FICTION</owner>
                 <pilot type="string">Maj Salmon</pilot>
                 <scheme type="string">Digital camo</scheme>
