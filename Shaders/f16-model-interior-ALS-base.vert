@@ -1,6 +1,8 @@
 // -*-C++-*-
 #version 120
 
+uniform vec3 fg_SunDirection;
+
 // Shader that uses OpenGL state values to do per-pixel lighting
 //
 // The only light used is gl_LightSource[0], which is assumed to be
@@ -121,7 +123,7 @@ if (terminator < 1000000.0) // the full, sunrise and sunset computation
 
     // establish coordinates relative to sun position
 
-    vec3 lightFull = (gl_ModelViewMatrixInverse * gl_LightSource[0].position).xyz;
+    vec3 lightFull = (gl_ModelViewMatrixInverse * vec4(fg_SunDirection, 0.0)).xyz;
     vec3 lightHorizon = normalize(vec3(lightFull.x,lightFull.y, 0.0));
   
 

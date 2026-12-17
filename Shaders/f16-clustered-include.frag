@@ -1,5 +1,16 @@
 #version 120
 
+#pragma import_defines(FG_APPLE_BUILTINS)
+#ifdef FG_APPLE_BUILTINS
+varying vec4 als_FrontMaterial_diffuse;
+varying float als_FrontMaterial_shininess;
+varying vec4 als_FrontMaterial_specular;
+#else
+#define als_FrontMaterial_diffuse gl_FrontMaterial.diffuse
+#define als_FrontMaterial_shininess gl_FrontMaterial.shininess
+#define als_FrontMaterial_specular gl_FrontMaterial.specular
+#endif
+
 uniform sampler3D fg_Clusters;
 uniform sampler2D fg_ClusteredIndices;
 uniform sampler2D fg_ClusteredPointLights;
@@ -123,15 +134,15 @@ vec3 getClusteredLightsContribution(vec3 p, vec3 n, vec3 texel)
         float NdotL = max(dot(n, lightDir), 0.0);
 
         vec3 Iamb  = light.ambient.rgb;
-        vec3 Idiff = gl_FrontMaterial.diffuse.rgb * light.diffuse.rgb * NdotL;
+        vec3 Idiff = als_FrontMaterial_diffuse.rgb * light.diffuse.rgb * NdotL;
         vec3 Ispec = vec3(0.0);
 
         if (NdotL > 0.0) {
             vec3 halfVector = normalize(lightDir + normalize(-p));
             float NdotHV = max(dot(n, halfVector), 0.0);
-            Ispec = gl_FrontMaterial.specular.rgb
+            Ispec = als_FrontMaterial_specular.rgb
                 * light.specular.rgb
-                * pow(NdotHV, gl_FrontMaterial.shininess);
+                * pow(NdotHV, als_FrontMaterial_shininess);
         }
 
         color += ((Iamb + Idiff) * texel + Ispec) * att;
@@ -159,15 +170,15 @@ vec3 getClusteredLightsContribution(vec3 p, vec3 n, vec3 texel)
         float NdotL = max(dot(n, lightDir), 0.0);
 
         vec3 Iamb  = light.ambient.rgb;
-        vec3 Idiff = gl_FrontMaterial.diffuse.rgb * light.diffuse.rgb * NdotL;
+        vec3 Idiff = als_FrontMaterial_diffuse.rgb * light.diffuse.rgb * NdotL;
         vec3 Ispec = vec3(0.0);
 
         if (NdotL > 0.0) {
             vec3 halfVector = normalize(lightDir + normalize(-p));
             float NdotHV = max(dot(n, halfVector), 0.0);
-            Ispec = gl_FrontMaterial.specular.rgb
+            Ispec = als_FrontMaterial_specular.rgb
                 * light.specular.rgb
-                * pow(NdotHV, gl_FrontMaterial.shininess);
+                * pow(NdotHV, als_FrontMaterial_shininess);
         }
 
         color += ((Iamb + Idiff) * texel + Ispec) * att;
