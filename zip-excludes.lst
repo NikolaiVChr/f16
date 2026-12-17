@@ -1,0 +1,9 @@
+./.gitignore
+./.gitattributes
+./oprf-versions.json
+./CONTRIBUTING.md
+./SECURITY.md
+./f16-splash.rgb
+./Models/Effects/fuselage/model-combined-fuselage.txt
+./EXP-f16-block-15-set-EXP.xml
+./Models/Liveries/Paintkits/
