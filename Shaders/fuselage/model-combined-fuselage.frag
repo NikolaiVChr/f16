@@ -8,6 +8,23 @@
 // Modifications author: Nikolai V. Chr. 2017
 #version 120
 
+// Apple Silicon fix, ported from FGData ca5b911e7: on Apple the
+// material/light state comes from the vertex stage (see
+// f16-shadows-include.vert), and the Sun direction from the Compositor.
+uniform vec3 fg_SunDirection;
+#pragma import_defines(FG_APPLE_BUILTINS)
+#ifdef FG_APPLE_BUILTINS
+varying float als_FrontMaterial_shininess;
+varying vec4 als_FrontMaterial_specular;
+varying vec4 als_FrontMaterial_diffuse;
+varying vec4 als_LightModel_ambient;
+#else
+#define als_FrontMaterial_shininess gl_FrontMaterial.shininess
+#define als_FrontMaterial_specular gl_FrontMaterial.specular
+#define als_FrontMaterial_diffuse gl_FrontMaterial.diffuse
+#define als_LightModel_ambient gl_LightModel.ambient
+#endif
+
 varying	vec3 	VBinormal;
 varying	vec3 	VNormal;
 varying	vec3 	VTangent;
@@ -177,16 +194,16 @@ void main (void)
 	E = normalize(E);
 
 	float phong = 0.0;
-	vec3 Lphong = normalize(gl_LightSource[0].position.xyz);// - eyeVec
+	vec3 Lphong = normalize(fg_SunDirection);// - eyeVec
 	if (dot(N, Lphong) > 0.0) {
         // lightsource is not behind
    		vec3 Ephong = normalize(-eyeVec);
    		vec3 Rphong = normalize(-reflect(Lphong,N));
-   		phong = pow(max(dot(Rphong,Ephong),0.0),gl_FrontMaterial.shininess);
+   		phong = pow(max(dot(Rphong,Ephong),0.0),als_FrontMaterial_shininess);
    		phong = clamp(phong, 0.0, 1.0);
    	}
 
-	vec3 L = normalize((gl_ModelViewMatrixInverse * gl_LightSource[0].position).xyz);
+	vec3 L = normalize((gl_ModelViewMatrixInverse * vec4(fg_SunDirection, 0.0)).xyz);
 
 	N = viewN;
 
@@ -201,12 +218,12 @@ void main (void)
 	vec4 metal_specular = ( 1.0 - metallic ) * vec4 (1.0, 1.0, 1.0, 1.0) + metallic * texel;// combineMe
     metal_specular.a = 1.0;// combineMe
 	vec4 Specular = metal_specular * gl_LightSource[0].diffuse * shadowmap * phong;
-	Specular *= 0.5 * specularMaterialIgnore + gl_FrontMaterial.specular * (1.0 - specularMaterialIgnore);
+	Specular *= 0.5 * specularMaterialIgnore + als_FrontMaterial_specular * (1.0 - specularMaterialIgnore);
 
 	// still too much ambient at evening, but at least its pitch black at night:
     vec4 ambient_color = gl_FrontMaterial.ambient * gl_LightSource[0].ambient * gl_LightSource[0].ambient * 2 * ((1.0-ambient_factor)+occlusion.a*ambient_factor);//combineMe
 
-	vec4 color = Diffuse*gl_FrontMaterial.diffuse + ambient_color;
+	vec4 color = Diffuse*als_FrontMaterial_diffuse + ambient_color;
 	color = clamp( color, 0.0, 1.0 );
 
 	////////////////////////////////////////////////////////////////////
@@ -221,9 +238,9 @@ void main (void)
 			reflFactor = reflmap.a + transparency_offset;
 		} else if (nmap_enabled > 0) {
 			// set the reflectivity proportional to shininess with user input
-			reflFactor = gl_FrontMaterial.shininess * 0.0078125 * nmap.a + transparency_offset;
+			reflFactor = als_FrontMaterial_shininess * 0.0078125 * nmap.a + transparency_offset;
 		} else {
-			reflFactor = gl_FrontMaterial.shininess* 0.0078125 + transparency_offset;
+			reflFactor = als_FrontMaterial_shininess* 0.0078125 + transparency_offset;
 		}
 		reflFactor = clamp(reflFactor, 0.0, 1.0);
 
@@ -278,7 +295,7 @@ void main (void)
 
 	// set ambient adjustment to remove bluiness with user input
 /*	float ambient_offset = clamp(amb_correction, -1.0, 1.0);
-	vec4 ambient = gl_LightModel.ambient + gl_LightSource[0].ambient;
+	vec4 ambient = als_LightModel_ambient + gl_LightSource[0].ambient;
 
 	vec3 ambient_Correction = vec3(ambient.rg, ambient.b * 0.6);
 
@@ -316,7 +333,7 @@ void main (void)
 	/////////////////////////////////////////////////////////////////////
 
 
-	fragColor.a = gl_FrontMaterial.diffuse.a * texel.a;//combineMe
+	fragColor.a = als_FrontMaterial_diffuse.a * texel.a;//combineMe
 
 	// gamma correction
     fragColor.rgb = pow(fragColor.rgb, gamma);

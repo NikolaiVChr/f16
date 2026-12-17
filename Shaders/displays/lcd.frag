@@ -2,6 +2,21 @@
 // License: GPL v2
 #version 120
 
+// Apple Silicon fix, ported from FGData ca5b911e7: on Apple the
+// material/light state comes from the vertex stage (see
+// f16-shadows-include.vert), and the Sun direction from the Compositor.
+uniform vec3 fg_SunDirection;
+#pragma import_defines(FG_APPLE_BUILTINS)
+#ifdef FG_APPLE_BUILTINS
+varying float als_FrontMaterial_shininess;
+varying vec4 als_FrontMaterial_specular;
+varying vec4 als_FrontMaterial_diffuse;
+#else
+#define als_FrontMaterial_shininess gl_FrontMaterial.shininess
+#define als_FrontMaterial_specular gl_FrontMaterial.specular
+#define als_FrontMaterial_diffuse gl_FrontMaterial.diffuse
+#endif
+
 varying vec3    VNormal;
 varying vec3    eyeVec;
 
@@ -85,22 +100,22 @@ void main (void) {
     color = color * gl_FrontMaterial.emission.rgb;
 
     float phong = 0.0;
-    vec3 Lphong = normalize(gl_LightSource[0].position.xyz);
+    vec3 Lphong = normalize(fg_SunDirection);
     if (dot(N, Lphong) > 0.0) {
         // lightsource is not behind
         vec3 Rphong = normalize(-reflect(Lphong,N));
-        phong = pow(max(dot(Rphong,eye),0.0),gl_FrontMaterial.shininess);
+        phong = pow(max(dot(Rphong,eye),0.0),als_FrontMaterial_shininess);
         phong = clamp(phong, 0.0, 1.0);
     }
     float shadow = getShadowing();
-    vec4 specular = gl_FrontMaterial.specular * gl_LightSource[0].diffuse * phong * shadow;
+    vec4 specular = als_FrontMaterial_specular * gl_LightSource[0].diffuse * phong * shadow;
     vec3 ambient = gl_FrontMaterial.ambient.rgb * gl_LightSource[0].ambient.rgb * gl_LightSource[0].ambient.rgb * 2.0;//hack but works, pitch black at night. :)
 
-    vec3 L = normalize((gl_ModelViewMatrixInverse * gl_LightSource[0].position).xyz);
+    vec3 L = normalize((gl_ModelViewMatrixInverse * vec4(fg_SunDirection, 0.0)).xyz);
     N = normalize((gl_ModelViewMatrixTranspose * vec4(N,0.0)).xyz);
     float nDotVP = dot(N,L);
     nDotVP = max(0.0, nDotVP);
-    vec3 diffuse = gl_FrontMaterial.diffuse.rgb * gl_LightSource[0].diffuse.rgb * nDotVP * shadow;
+    vec3 diffuse = als_FrontMaterial_diffuse.rgb * gl_LightSource[0].diffuse.rgb * nDotVP * shadow;
 
     color = clamp(color+specular.rgb+ambient+diffuse, 0.0, 1.0);
 

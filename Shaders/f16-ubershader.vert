@@ -4,6 +4,13 @@
 // © Emilian Huminiuc and Vivian Meazza 2011
 #version 120
 
+#pragma import_defines(FG_APPLE_BUILTINS)
+#ifdef FG_APPLE_BUILTINS
+varying float als_FrontMaterial_shininess;
+varying vec4 als_FrontMaterial_specular;
+varying vec4 als_LightModel_ambient;
+#endif
+
 varying vec4	diffuseColor;
 varying	vec3	VBinormal;
 varying	vec3	VNormal;
@@ -20,6 +27,11 @@ uniform int			rembrandt_enabled;
 
 void	main(void)
 {
+#ifdef FG_APPLE_BUILTINS
+    als_FrontMaterial_shininess = gl_FrontMaterial.shininess;
+    als_FrontMaterial_specular = gl_FrontMaterial.specular;
+    als_LightModel_ambient = gl_LightModel.ambient;
+#endif
 		rawpos = gl_Vertex.xyz;
 		vec4 ecPosition = gl_ModelViewMatrix * gl_Vertex;
 		eyeVec = ecPosition.xyz;
