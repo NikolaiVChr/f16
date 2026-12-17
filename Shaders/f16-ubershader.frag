@@ -6,6 +6,24 @@
 // Emilian Huminiuc and Vivian Meazza 2011
 #version 120
 
+// Apple Silicon fix, ported from FGData ca5b911e7: on Apple the
+// material/light state comes from the vertex stage (see
+// f16-ubershader.vert), and the Sun direction from the Compositor.
+// Only active on 2024.1.8+ on Apple: 2020.3 and older 2024.1 use the #else path.
+#pragma import_defines(FG_APPLE_BUILTINS)
+#ifdef FG_APPLE_BUILTINS
+uniform vec3 fg_SunDirection;
+#define als_SunDirection fg_SunDirection
+varying float als_FrontMaterial_shininess;
+varying vec4 als_FrontMaterial_specular;
+varying vec4 als_LightModel_ambient;
+#else
+#define als_SunDirection gl_LightSource[0].position.xyz
+#define als_FrontMaterial_shininess gl_FrontMaterial.shininess
+#define als_FrontMaterial_specular gl_FrontMaterial.specular
+#define als_LightModel_ambient gl_LightModel.ambient
+#endif
+
 varying	vec4	diffuseColor;
 varying	vec3 	VBinormal;
 varying	vec3 	VNormal;
@@ -156,7 +174,7 @@ void main (void)
 	vec3 E = eyeDir;
 	E = normalize(E);
 
-	vec3 L = normalize((gl_ModelViewMatrixInverse * gl_LightSource[0].position).xyz);
+	vec3 L = normalize((gl_ModelViewMatrixInverse * vec4(als_SunDirection, 0.0)).xyz);
 	vec3 H = normalize(L + E);
 
 	N = viewN;
@@ -177,10 +195,10 @@ void main (void)
 	if (nDotVP == 0.0)
 		pf = 0.0;
 	else
-		pf = pow(nDotHV, gl_FrontMaterial.shininess);
+		pf = pow(nDotHV, als_FrontMaterial_shininess);
 
 	vec4 Diffuse  = gl_LightSource[0].diffuse * nDotVP;
-	vec4 Specular = gl_FrontMaterial.specular * gl_LightSource[0].diffuse * pf;
+	vec4 Specular = als_FrontMaterial_specular * gl_LightSource[0].diffuse * pf;
 
 	vec4 color = gl_Color + Diffuse*diffuseColor;
 	color = clamp( color, 0.0, 1.0 );
@@ -197,9 +215,9 @@ void main (void)
 			reflFactor = reflmap.a + transparency_offset;
 		} else if (nmap_enabled > 0) {
 			// set the reflectivity proportional to shininess with user input
-			reflFactor = gl_FrontMaterial.shininess * 0.0078125 * nmap.a + transparency_offset;
+			reflFactor = als_FrontMaterial_shininess * 0.0078125 * nmap.a + transparency_offset;
 		} else {
-			reflFactor = gl_FrontMaterial.shininess* 0.0078125 + transparency_offset;
+			reflFactor = als_FrontMaterial_shininess* 0.0078125 + transparency_offset;
 		}
 		reflFactor = clamp(reflFactor, 0.0, 1.0);
 
@@ -248,7 +266,7 @@ void main (void)
 
 	// set ambient adjustment to remove bluiness with user input
 	float ambient_offset = clamp(amb_correction, -1.0, 1.0);
-	vec4 ambient = gl_LightModel.ambient + gl_LightSource[0].ambient;
+	vec4 ambient = als_LightModel_ambient + gl_LightSource[0].ambient;
 
 	vec3 ambient_Correction = vec3(ambient.rg, ambient.b * 0.6);
 

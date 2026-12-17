@@ -1,6 +1,23 @@
 // -*-C++-*-
 #version 120
 
+// Apple Silicon fix, ported from FGData ca5b911e7: on Apple the
+// material/light state comes from the vertex stage (see
+// f16-shadows-include.vert), and the Sun direction from the Compositor.
+uniform vec3 fg_SunDirection;
+#pragma import_defines(FG_APPLE_BUILTINS)
+#ifdef FG_APPLE_BUILTINS
+varying vec4 als_LightSource0_halfVector;
+varying vec4 als_LightSource0_specular;
+varying float als_FrontMaterial_shininess;
+varying vec4 als_FrontMaterial_specular;
+#else
+#define als_LightSource0_halfVector gl_LightSource[0].halfVector
+#define als_LightSource0_specular gl_LightSource[0].specular
+#define als_FrontMaterial_shininess gl_FrontMaterial.shininess
+#define als_FrontMaterial_specular gl_FrontMaterial.specular
+#endif
+
 // written by Thorsten Renk, Oct 2015
 
 varying vec4 diffuse_term;
@@ -105,8 +122,8 @@ void main()
         vec4 occlusion  = texture2D(ao, gl_TexCoord[0].st)*ambient_factor+(1.0-ambient_factor);
         color *= occlusion;
     }
-    vec3 lightDir = gl_LightSource[0].position.xyz;
-    vec3 halfVector = gl_LightSource[0].halfVector.xyz;
+    vec3 lightDir = fg_SunDirection;
+    vec3 halfVector = als_LightSource0_halfVector.xyz;
     vec4 texel;
     vec4 fragColor;
     vec4 specular = vec4(0.0);
@@ -115,7 +132,7 @@ void main()
     float effective_scattering = min(scattering, cloud_self_shading);
 
     eShade = 1.0 - 0.9 * smoothstep(-terminator_width+ terminator, terminator_width + terminator, yprime_alt);
-    vec4 light_specular = gl_LightSource[0].specular * (eShade - 0.1);
+    vec4 light_specular = als_LightSource0_specular * (eShade - 0.1);
 
     // If gl_Color.a == 0, this is a back-facing polygon and the
     // normal should be reversed.
@@ -155,10 +172,10 @@ void main()
 	diffuse.rgb += 2.0 * diffuse.rgb * (1.0 - opacity.a);
         color += diffuse * NdotL * opacity * shadowmap;
         NdotHV = max(dot(n, halfVector), 0.0);
-        if (gl_FrontMaterial.shininess > 0.0)
-            specular.rgb = (gl_FrontMaterial.specular.rgb
+        if (als_FrontMaterial_shininess > 0.0)
+            specular.rgb = (als_FrontMaterial_specular.rgb
                             * light_specular.rgb
-                            * pow(NdotHV, gl_FrontMaterial.shininess)
+                            * pow(NdotHV, als_FrontMaterial_shininess)
                             * shadowmap);
     }
     color.a = diffuse.a;

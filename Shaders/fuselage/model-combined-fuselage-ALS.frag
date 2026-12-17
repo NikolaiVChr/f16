@@ -8,6 +8,23 @@
 // The fuselage effect is a modified version of model-combined-deffered.
 // Modifications author: Nikolai V. Chr. 2017
 #version 120
+
+// Apple Silicon fix, ported from FGData ca5b911e7: on Apple the
+// material/light state comes from the vertex stage (see
+// f16-shadows-include.vert), and the Sun direction from the Compositor.
+uniform vec3 fg_SunDirection;
+#pragma import_defines(FG_APPLE_BUILTINS)
+#ifdef FG_APPLE_BUILTINS
+varying float als_FrontMaterial_shininess;
+varying vec4 als_FrontMaterial_specular;
+varying vec4 als_FrontMaterial_diffuse;
+varying vec4 als_LightModel_ambient;
+#else
+#define als_FrontMaterial_shininess gl_FrontMaterial.shininess
+#define als_FrontMaterial_specular gl_FrontMaterial.specular
+#define als_FrontMaterial_diffuse gl_FrontMaterial.diffuse
+#define als_LightModel_ambient gl_LightModel.ambient
+#endif
 //#extension GL_ARB_gpu_shader5 : enable
 
 varying	vec3 	VBinormal;
@@ -183,7 +200,7 @@ void main (void)
     float vertex_scattering = ground_scattering + (1.0 - ground_scattering) * smoothstep(hazeLayerAltitude -100.0, hazeLayerAltitude + 100.0, vertex_alt);
 
 
-    vec3 lightHorizon = gl_LightSource[0].position.xyz - up * dot(up,gl_LightSource[0].position.xyz);
+    vec3 lightHorizon = fg_SunDirection - up * dot(up,fg_SunDirection);
     float yprime = -dot(vertVec, lightHorizon);
     float yprime_alt = yprime - sqrt(2.0 * EarthRadius * vertex_alt);
     float lightArg = (terminator-yprime_alt)/100000.0;
@@ -193,7 +210,7 @@ void main (void)
     float mie_angle;
     if (lightArg < 10.0)
     {
-        mie_angle = (0.5 *  dot(normalize(vertVec), normalize(gl_LightSource[0].position.xyz)) ) + 0.5;}
+        mie_angle = (0.5 *  dot(normalize(vertVec), normalize(fg_SunDirection)) ) + 0.5;}
     else
     {
         mie_angle = 1.0;}
@@ -215,7 +232,7 @@ void main (void)
     }
 
     float fog_lightArg = (terminator-fog_yprime_alt)/100000.0;
-    float fog_earthShade = 0.9 * smoothstep(terminator_width+ terminator, -terminator_width + terminator, fog_yprime_alt) + 0.1;
+    float fog_earthShade = 0.9 * (1.0 - smoothstep(-terminator_width + terminator, terminator_width+ terminator, fog_yprime_alt)) + 0.1;
     float delta_z = hazeLayerAltitude - eye_alt;
 
 
@@ -253,7 +270,7 @@ void main (void)
 
     vec4 ep = gl_ModelViewMatrixInverse * vec4(0.0,0.0,0.0,1.0);
     vec3 ecViewDir = (gl_ModelViewMatrix * (ep - vec4(rawpos, 1.0))).xyz;
-    vec3 HV = normalize(normalize(gl_LightSource[0].position.xyz) + normalize(ecViewDir));
+    vec3 HV = normalize(normalize(fg_SunDirection) + normalize(ecViewDir));
 
     /// END light
 
@@ -321,16 +338,16 @@ void main (void)
     vec3 viewVec = normalize(vViewVec);
     
 
-    float nDotVP = max(0.0, dot(N, normalize(gl_LightSource[0].position.xyz)));
+    float nDotVP = max(0.0, dot(N, normalize(fg_SunDirection)));
 
 
     float phong = 0.0;
-    vec3 Lphong = normalize(gl_LightSource[0].position.xyz);//normalize(lightDir); // -vertVec
+    vec3 Lphong = normalize(fg_SunDirection);//normalize(lightDir); // -vertVec
     if (dot(N, Lphong) > 0.0) {
         // lightsource is not behind
         vec3 Ephong = normalize(-vertVec);
         vec3 Rphong = normalize(-reflect(Lphong,N));
-        phong = pow(max(dot(Rphong,Ephong),0.0),gl_FrontMaterial.shininess);
+        phong = pow(max(dot(Rphong,Ephong),0.0),als_FrontMaterial_shininess);
         phong = clamp(phong, 0.0, 1.0);
     }
 
@@ -382,8 +399,8 @@ void main (void)
 
     vec4 metal_specular = ( 1.0 - metallic ) * vec4 (1.0, 1.0, 1.0, 1.0) + metallic * texel;// combineMe
     metal_specular.a = 1.0;// combineMe
-    vec4 Specular = metal_specular * gl_FrontMaterial.specular * light_diffuse * phong;// + metal_specular * gl_FrontMaterial.specular * light_ambient * pf1;// combineMe
-    Specular+=  metal_specular * gl_FrontMaterial.specular * pow(max(0.0,-dot(N,normalize(vertVec))),gl_FrontMaterial.shininess) * vec4(secondary_light,1.0);// combineMe
+    vec4 Specular = metal_specular * als_FrontMaterial_specular * light_diffuse * phong;// + metal_specular * gl_FrontMaterial.specular * light_ambient * pf1;// combineMe
+    Specular+=  metal_specular * als_FrontMaterial_specular * pow(max(0.0,-dot(N,normalize(vertVec))),als_FrontMaterial_shininess) * vec4(secondary_light,1.0);// combineMe
 
     Specular *= refl_d;
 
@@ -393,7 +410,7 @@ void main (void)
     // gl_LightModel.ambient gl_LightSource[0].ambient light_ambient
 
     //vec4 color = Diffuse * gl_FrontMaterial.diffuse + ambient_color;//non-compositor
-    vec4 color = Diffuse * gl_FrontMaterial.diffuse + ambient_color;//Compositor
+    vec4 color = Diffuse * als_FrontMaterial_diffuse + ambient_color;//Compositor
     color = clamp( color, 0.0, 1.0 );
 
     ////////////////////////////////////////////////////////////////////
@@ -409,9 +426,9 @@ void main (void)
             reflFactor = reflmap.a + transparency_offset;
         } else if (nmap_enabled > 0) {
             // set the reflectivity proportional to shininess with user input
-            reflFactor = gl_FrontMaterial.shininess * 0.0078125 * nmap.a + transparency_offset;
+            reflFactor = als_FrontMaterial_shininess * 0.0078125 * nmap.a + transparency_offset;
         } else {
-            reflFactor = gl_FrontMaterial.shininess* 0.0078125 + transparency_offset;
+            reflFactor = als_FrontMaterial_shininess* 0.0078125 + transparency_offset;
         }
 
 	    // enhance low angle reflection by a fresnel term
@@ -497,7 +514,7 @@ void main (void)
     // set ambient adjustment to remove bluiness with user input
     float ambient_offset = clamp(amb_correction, -1.0, 1.0);
     //vec4 ambient = gl_LightModel.ambient + gl_LightSource[0].ambient;
-    vec4 ambient = gl_LightModel.ambient + light_ambient;
+    vec4 ambient = als_LightModel_ambient + light_ambient;
     vec4 ambient_Correction = vec4(ambient.rg, ambient.b * 0.6, 1.0)
         * ambient_offset ;
     ambient_Correction = clamp(ambient_Correction, -1.0, 1.0);*/
@@ -533,7 +550,7 @@ void main (void)
         } else {
             lightmapcolor = lightmapTexel.rgb * lightmap_r_color * lightmapFactor.r;
         }
-        fragColor.rgb = max(fragColor.rgb, lightmapcolor * gl_FrontMaterial.diffuse.rgb * smoothstep(0.0, 1.0, mixedcolor*.5 + lightmapcolor*.5));
+        fragColor.rgb = max(fragColor.rgb, lightmapcolor * als_FrontMaterial_diffuse.rgb * smoothstep(0.0, 1.0, mixedcolor*.5 + lightmapcolor*.5));
     }
     //////////////////////////////////////////////////////////////////////
     // END lightmap
@@ -627,7 +644,7 @@ void main (void)
         if (fog_lightArg < 10.0)
             {
             intensity = length(hazeColor);
-            float mie_magnitude = 0.5 * smoothstep(350000.0, 150000.0, terminator-sqrt(2.0 * EarthRadius * terrain_alt));
+            float mie_magnitude = 0.5 * (1.0 - smoothstep(150000.0, 350000.0, terminator-sqrt(2.0 * EarthRadius * terrain_alt)));
             hazeColor = intensity * ((1.0 - mie_magnitude) + mie_magnitude * mie_angle) * normalize(mix(hazeColor,  vec3 (0.5, 0.58, 0.65), mie_magnitude * (0.5 - 0.5 * mie_angle)) );
             }
 
@@ -642,7 +659,7 @@ void main (void)
         hazeColor = intensity * normalize(mix(hazeColor,  1.5* shadedFogColor, 1.0 -smoothstep(0.25, fade_out,fog_earthShade) ));
         hazeColor = intensity * normalize(mix(hazeColor,  shadedFogColor, (1.0-smoothstep(0.5,0.9,eqColorFactor))));
 
-        float shadow = mix( min(1.0 + dot(VNormal,gl_LightSource[0].position.xyz),1.0), 1.0, 1.0-smoothstep(0.1, 0.4, transmission));
+        float shadow = mix( min(1.0 + dot(VNormal,fg_SunDirection),1.0), 1.0, 1.0-smoothstep(0.1, 0.4, transmission));
         hazeColor = mix(shadow * hazeColor, hazeColor, 0.3 + 0.7* smoothstep(250000.0, 400000.0, terminator));
         }
     else
@@ -692,7 +709,7 @@ void main (void)
     fragColor.rgb = filter_combined(fragColor.rgb);
     fragColor.rgb = mix(hazeColor +secondary_light * fog_backscatter(mvisibility), fragColor.rgb,transmission);
     fragColor.rgb = max(gl_FrontMaterial.emission.rgb * texel.rgb, fragColor.rgb);
-    fragColor.a = gl_FrontMaterial.diffuse.a * texel.a;//combineMe
+    fragColor.a = als_FrontMaterial_diffuse.a * texel.a;//combineMe
     gl_FragColor = clamp(fragColor,0,1);
     //gl_FragColor = vec4(0.0,0.0,1.0,0.5);
     // test stuff
