@@ -1,9 +1,9 @@
 # F-16 Fighting Falcon
 General Dynamics F-16 for [FlightGear](http://www.flightgear.org) flight simulator
 
-Current 2020.3.x FGAddon version: **3.83**
+Current 2020.3.x FGAddon version: **3.84**
 
-Current 2020.4.0 FGAddon version: **3.83**
+Current 2020.4.0 FGAddon version: **3.84**
 
 Minimal version: FlightGear **2020.3.x**
 
