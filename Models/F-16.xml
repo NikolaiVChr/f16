@@ -551,10 +551,16 @@
     <type>select</type>
       <inherits-from>Effects/model-transparent</inherits-from>
       <condition>
-        <equals>
-          <property>/sim/rendering/rembrandt/enabled</property>
-          <value>0</value>
-        </equals>
+        <!-- Temp until we drop 2020.3 support. 2024.1 removed rembrandt and therefore the property, so logos never show -->
+        <or>
+          <greater-than-equals>
+            <property>/sim/version/flightgear</property>
+            <value type="string">2020.4</value>
+          </greater-than-equals>
+          <not>
+            <property>/sim/rendering/rembrandt/enabled</property>
+          </not>
+        </or>
       </condition>
       <!-- logos -->
       <object-name>WinglogoLeftTop</object-name>
