@@ -234,6 +234,17 @@
 
         <button>
             <pref-width>225</pref-width><pref-height>23</pref-height>
+            <row>18</row>
+            <col>0</col>
+            <legend>Operational Ferry Loadout (3 bags)</legend>
+            <binding>
+                <command>nasal</command>
+                <script>pylons.ferry3();</script>
+            </binding>
+        </button>
+
+        <button>
+            <pref-width>225</pref-width><pref-height>23</pref-height>
             <row>0</row>
             <col>2</col>
             <legend>A/G Training (1 bag)</legend>

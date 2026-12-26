@@ -651,6 +651,32 @@ var ferry2 = func {
     }
 }
 
+# Ferry configuration 3 (3 bags, TRVL)
+var ferry3 = func {
+    if (fcs != nil and (getprop("payload/armament/msg") == 0 or getprop("fdm/jsbsim/gear/unit[0]/WOW"))) {
+        damage.damageLog.push("Operational Ferry (3 bags) loadout mounted");
+        pylon1.loadSet(pylonSets.dumb3WT);
+        pylon2.loadSet(pylonSets.dumb1);
+        pylon3.loadSet(pylonSets.podTrvl);
+        pylon4.loadSet(pylonSets.fuel37L);
+        pylon5.loadSet(pylonSets.fuel30);
+        pylon6.loadSet(pylonSets.fuel37R);
+        pylon7.loadSet(pylonSets.podTrvl);
+        pylon8.loadSet(pylonSets.dumb1);
+        pylon9.loadSet(pylonSets.dumb3WT);
+        if (block >= 6) {
+            pylon10.loadSet(pylonSets.empty);
+            pylon11.loadSet(pylonSets.podIfts);
+        } else {
+            pylon10.loadSet(pylonSets.podLite);
+            pylon11.loadSet(pylonSets.empty);
+        }
+        f16.reloadCannon();
+    } else {
+      screen.log.write(f16.msgB);
+    }
+}
+
 ############################################
 ################ COMMON A/G ################
 ############################################

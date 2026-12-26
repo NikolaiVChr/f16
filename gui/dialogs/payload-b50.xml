@@ -258,6 +258,17 @@
             <pref-width>225</pref-width><pref-height>23</pref-height>
             <row>22</row>
             <col>0</col>
+            <legend>Operational Ferry Loadout (3 bags)</legend>
+            <binding>
+                <command>nasal</command>
+                <script>pylons.ferry3();</script>
+            </binding>
+        </button>
+
+        <button>
+            <pref-width>225</pref-width><pref-height>23</pref-height>
+            <row>24</row>
+            <col>0</col>
             <legend>IRST Test and Evaluation (2 bags)</legend>
             <binding>
                 <command>nasal</command>
