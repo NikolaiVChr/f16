@@ -1872,6 +1872,27 @@ var b50_a2g_sdead = func {
     }
 }
 
+# SEAD/DEAD (GBU-31, ECM, HTS, 2 bags)
+var b50_a2g_sdead2 = func {
+    if (fcs != nil and (getprop("payload/armament/msg") == 0 or getprop("fdm/jsbsim/gear/unit[0]/WOW"))) {
+        damage.damageLog.push("A/G SEAD/DEAD loadout 2 mounted");
+        pylon1.loadSet(pylonSets.aim120WT);
+        pylon2.loadSet(pylonSets.aim9m);
+        pylon3.loadSet(pylonSets.g31);
+        pylon4.loadSet(pylonSets.fuel37L);
+        pylon5.loadSet(pylonSets.podEcm188);
+        pylon6.loadSet(pylonSets.fuel37R);
+        pylon7.loadSet(pylonSets.a88);
+        pylon8.loadSet(pylonSets.aim120);
+        pylon9.loadSet(pylonSets.aim120WT);
+        pylon10.loadSet(pylonSets.podLite);
+        pylon11.loadSet(pylonSets.podHarm);
+        f16.reloadCannon();
+    } else {
+      screen.log.write(f16.msgB);
+    }
+}
+
 # DEAD (CBU-105, ECM, HTS, 2 bags)
 var b50_a2g_dead1 = func {
     if (fcs != nil and (getprop("payload/armament/msg") == 0 or getprop("fdm/jsbsim/gear/unit[0]/WOW"))) {
