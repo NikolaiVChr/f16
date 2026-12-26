@@ -3,7 +3,7 @@ General Dynamics F-16 for [FlightGear](http://www.flightgear.org) flight simulat
 
 Current 2020.3.x FGAddon version: **3.84**
 
-Current 2020.4.0 FGAddon version: **3.84**
+Current 2024.1.x FGAddon version: **3.84**
 
 Minimal version: FlightGear **2020.3.x**
 

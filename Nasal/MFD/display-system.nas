@@ -4007,7 +4007,7 @@ var DisplaySystem = {
 	        me.bitVers = me.p_RDR.createChild("text")
 	           .setTranslation(0, -displayHeight*0.75)
 	           .setAlignment("center-center")
-	           .setText("    VERSION C021-IPOO-MRO3258674  ")
+	           .setText("    VERSION C021-IPOO-MRO3258695  ")
 	           .set("z-index",zIndex.fcr.bitVers)
 	           .setFontSize(font.fcr.bitVers, 1.0)
 	           .setColor(colorText2);

@@ -1280,8 +1280,8 @@ var dataEntryDisplay = {
 		me.text[0] = sprintf("         MODE S      %s ", me.no);
 		me.text[1] = sprintf("      ID  %s     ",ownid);
 		me.text[2] = sprintf("                        ");
-		me.text[3] = sprintf("OPER  ADDR   16372      ");
-		me.text[4] = sprintf("PERM  ADDR 2020319  HEX ");
+		me.text[3] = sprintf("OPER  ADDR    16385     ");
+		me.text[4] = sprintf("PERM  ADDR  2024108 HEX ");
 	},
 };
 
