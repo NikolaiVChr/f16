@@ -963,7 +963,7 @@ var dataEntryDisplay = {
 				j += 1;
 			}
 
-			me.text[0] = sprintf("    DLNK  CH %s  %s",pDLNK.vector[0].getText(),me.no);
+			me.text[0] = sprintf(" DLNK XMT CH %s  %s",pDLNK.vector[0].getText(),me.no);
 			me.text[1] = sprintf("%s %7s       COMM VHF",usedI[0],usedC[0]);
 			me.text[2] = sprintf("%s %7s       DATA 16K",usedI[1],usedC[1]);
 			me.text[3] = sprintf("%s %7s       OWN  #0 ",usedI[2],usedC[2]);
@@ -1247,12 +1247,41 @@ var dataEntryDisplay = {
 		var sign = "";
 		var type = "";
 		var friend = "";
+		var squawk = "";
 		if (target != nil) {
 			sign = target.get_Callsign();
 			type = target.getModel();
+			if (sign == nil) sign = "";
+			if (type == nil) type = "";
+
+			if (sign != "") {
+				var ai_node = props.globals.getNode("/ai/models");
+				if (ai_node != nil) {
+					foreach (var mp; ai_node.getChildren("multiplayer")) {
+						var valid_node = mp.getNode("valid");
+						if (valid_node != nil and !valid_node.getValue()) continue;
+
+						var cs_node = mp.getNode("callsign");
+						if (cs_node != nil and cs_node.getValue() == sign) {
+							squawk = "----";
+							var sq_node = mp.getNode("instrumentation/transponder/transmitted-id");
+							if (sq_node != nil) {
+								var raw = sq_node.getValue();
+								if (raw != nil) {
+									var val = num(raw);
+									if (val != nil and val >= 0 and val <= 7777) {
+										squawk = sprintf("%04d", val);
+									}
+								}
+							}
+							break;
+						}
+					}
+				}
+			}
 		}
 		var frnd = 0;
-		if (getprop("instrumentation/datalink/power") and sign != nil) {
+		if (getprop("instrumentation/datalink/power") and sign != "") {
 			var lnk = datalink.get_data(sign);
 			if (lnk != nil and lnk.on_link() == 1) {
 				frnd = 1;
@@ -1268,12 +1297,15 @@ var dataEntryDisplay = {
 			friend = "NO CONN";
 		}
 
+		var id_line = (squawk != "") ? sprintf("ID   %-7s   M4  %s", sign, squawk) : sprintf("ID   %s", sign);
+
 		me.text[0] = sprintf("       SCAN INTG        ");
 		me.text[1] = sprintf("                        ");
-		me.text[2] = sprintf("ID   %s                 ",sign);
-		me.text[3] = sprintf("RESP %s                 ",friend);
-		me.text[4] = sprintf("TYPE %s                 ",type);
+		me.text[2] = sprintf("%-24s", id_line);
+		me.text[3] = sprintf("RESP %s                 ", friend);
+		me.text[4] = sprintf("TYPE %s                 ", type);
 	},
+
 	updateIFF3: func() {
 		var ownid = getprop("sim/multiplay/callsign");
 
@@ -1281,7 +1313,7 @@ var dataEntryDisplay = {
 		me.text[1] = sprintf("      ID  %s     ",ownid);
 		me.text[2] = sprintf("                        ");
 		me.text[3] = sprintf("OPER  ADDR    16385     ");
-		me.text[4] = sprintf("PERM  ADDR  2024108 HEX ");
+		me.text[4] = sprintf("PERM  ADDR  2024108  HEX");
 	},
 };
 
