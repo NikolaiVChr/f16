@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<PropertyList include="CATM-9X.xml">
+
+  <offsets>
+    <roll-deg>90</roll-deg>
+  </offsets>
+
+</PropertyList>

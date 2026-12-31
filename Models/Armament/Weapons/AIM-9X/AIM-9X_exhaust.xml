@@ -9,8 +9,6 @@
       <z-m>0</z-m>
     </offsets>
     
-    
- 
     <animation>
       <type>scale</type>
       <object-name>Bounding_box</object-name>

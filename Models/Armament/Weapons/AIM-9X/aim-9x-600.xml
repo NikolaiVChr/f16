@@ -1,34 +1,15 @@
 <?xml version="1.0"?>
 
-
-
 <PropertyList>
 
-	<name>AIM-9L</name>
-	<path>AIM-9X.ac</path>
-
-	<effect>  
-    	<inherits-from>Aircraft/f16/Models/Effects/glass/glassIR</inherits-from>
-    	<object-name>aim9x_ir-sphere</object-name>
-  	</effect>
-
-	<effect>
-      <inherits-from>Aircraft/f16/Models/Effects/fuselage/model-combined-stores</inherits-from>
-      <object-name>aim9x-body</object-name>
-      <object-name>aim9x-back-fins</object-name>
-      <object-name>aim9x-front-fins</object-name>
-      <object-name>aim9x-thrust-vectoring-fins</object-name>
-      <object-name>aim9x-mounts</object-name>
-  	</effect>
+	<model>
+		<name>aim-9x</name>
+		<path>AIM-9X.xml</path>
+	</model>
 
 	<animation>
 		<type>select</type>
-      		<object-name>aim9x-body</object-name>
-      		<object-name>aim9x-back-fins</object-name>
-      		<object-name>aim9x-front-fins</object-name>
-      		<object-name>aim9x-thrust-vectoring-fins</object-name>
-      		<object-name>aim9x-mounts</object-name>
-      		<object-name>aim9x_ir-sphere</object-name>
+		<object-name>aim-9x</object-name>
 		<condition>
 			<property>payload/armament/aim-9x/flags/msl-id-600</property>
 		</condition>
@@ -329,12 +310,6 @@
 
 	 </particlesystem>
 
-
-
-
-
-
-
 	<particlesystem>
 	   <name>explosion-smoke</name>
 	   <texture>../smoke.png</texture>
@@ -422,12 +397,7 @@
 	 </particlesystem>
 
 	<animation>
-      		<object-name>aim9x-body</object-name>
-      		<object-name>aim9x-back-fins</object-name>
-      		<object-name>aim9x-front-fins</object-name>
-      		<object-name>aim9x-thrust-vectoring-fins</object-name>
-      		<object-name>aim9x-mounts</object-name>
-      		<object-name>aim9x_ir-sphere</object-name>
+		<object-name>aim-9x</object-name>
   		<enable-hot type="bool">false</enable-hot>
  	</animation>
 

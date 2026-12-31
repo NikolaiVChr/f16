@@ -40,9 +40,20 @@
   <name>Station3_AIM-9X</name>
   <path>Aircraft/f16/Models/Armament/Weapons/AIM-9X/AIM-9X.xml</path>
   <offsets>
-   <x-m>0.3</x-m>
-   <y-m>-2.88</y-m>
-   <z-m>-0.35</z-m>
+   <x-m>0.478610</x-m>
+   <y-m>-2.879233</y-m>
+   <z-m>-0.342221</z-m>
+   <pitch-deg>-4.5</pitch-deg>
+  </offsets>
+ </model>
+
+ <model>
+  <name>Station3_CATM-9X</name>
+  <path>Aircraft/f16/Models/Armament/Weapons/AIM-9X/CATM-9X.xml</path>
+  <offsets>
+   <x-m>0.478610</x-m>
+   <y-m>-2.879233</y-m>
+   <z-m>-0.342221</z-m>
    <pitch-deg>-4.5</pitch-deg>
   </offsets>
  </model>
@@ -419,9 +430,20 @@
   <name>Station7_AIM-9X</name>
   <path>Aircraft/f16/Models/Armament/Weapons/AIM-9X/AIM-9X.xml</path>
   <offsets>
-   <x-m>0.3</x-m>
-   <y-m>2.88</y-m>
-   <z-m>-0.35</z-m>
+   <x-m>0.478610</x-m>
+   <y-m>2.880767</y-m>
+   <z-m>-0.342221</z-m>
+   <pitch-deg>-4.5</pitch-deg>
+  </offsets>
+ </model>
+
+ <model>
+  <name>Station7_CATM-9X</name>
+  <path>Aircraft/f16/Models/Armament/Weapons/AIM-9X/CATM-9X.xml</path>
+  <offsets>
+   <x-m>0.478610</x-m>
+   <y-m>2.880767</y-m>
+   <z-m>-0.342221</z-m>
    <pitch-deg>-4.5</pitch-deg>
   </offsets>
  </model>

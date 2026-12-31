@@ -1,24 +1,43 @@
-<?xml version="1.0"?>
-
-<!-- this is the static non fired model on the aircraft -->
+<?xml version="1.0" encoding="UTF-8"?>
 
 <PropertyList>
 
-	<name>AIM-9X</name>
-	<path>AIM-9X.ac</path>
+  <name>AIM-9X</name>
+  <path>AIM-9X.ac</path>
 
-	<effect>  
-    	<inherits-from>Aircraft/f16/Models/Effects/glass/glassIR</inherits-from>  
-    	<object-name>aim9x_ir-sphere</object-name>
-  	</effect>
+  <!-- Seeker glass -->
+  <effect>
+    <inherits-from>Aircraft/f16/Models/Effects/glass/glassIR</inherits-from>
+    <object-name>aim9x_ir-sphere</object-name>
+  </effect>
 
-	<effect>
-      <inherits-from>Aircraft/f16/Models/Effects/fuselage/model-combined-stores</inherits-from>
-      <object-name>aim9x-body</object-name>
-      <object-name>aim9x-back-fins</object-name>
-      <object-name>aim9x-front-fins</object-name>
-      <object-name>aim9x-thrust-vectoring-fins</object-name>
-      <object-name>aim9x-mounts</object-name>
+  <!-- Everything else -->
+  <effect>
+    <inherits-from>Aircraft/f16/Models/Effects/fuselage/model-combined-stores</inherits-from>
+    <object-name>aim9x-body</object-name>
+    <object-name>aim9x-front-fins</object-name>
+    <object-name>aim9x-back-fins</object-name>
+    <object-name>aim9x-rear-fin-base</object-name>
+    <object-name>aim9x-thrust-vectoring-fins</object-name>
+    <object-name>aim9x-ventral-fairing</object-name>
+    <object-name>aim9x-mounts</object-name>
+    <object-name>aim9x-connector</object-name>
+    <object-name>aim9x-ring</object-name>
+    <object-name>aim9x-ring.001</object-name>
+    <parameters>
+      <!-- This texture is only used for its alpha channel, which sets how shiny each part is.
+           Leave both normalmap settings at 0: turning normal mapping on makes the missile dark,
+           (F-16 bug), and the .dds is already flipped. -->
+      <normalmap-enabled type="int">0</normalmap-enabled>
+      <normalmap-dds type="int">0</normalmap-dds>
+      <texture n="2">
+        <image>Aircraft/f16/Models/Armament/Weapons/AIM-9X/AIM-9X_FG_normalGloss.dds</image>
+        <type>2d</type>
+        <filter>linear-mipmap-linear</filter>
+        <wrap-s>clamp</wrap-s>
+        <wrap-t>clamp</wrap-t>
+      </texture>
+    </parameters>
   </effect>
 
 </PropertyList>
