@@ -1934,7 +1934,7 @@
             <volume>
                 <property>f16/sound/pow-nozzle</property>
                 <offset>0.00</offset>
-                <factor>0.96</factor>
+                <factor>0.67</factor>
             </volume>
             <volume>
                 <property>f16/sound/front-on</property>
@@ -2006,7 +2006,7 @@
             <volume>
                 <property>f16/sound/pow-nozzle</property>
                 <offset>0.05</offset>
-                <factor>0.96</factor>
+                <factor>0.67</factor>
             </volume>
             <volume>
                 <property>f16/sound/front-off</property>
