@@ -27,13 +27,26 @@ var STPTauto = toggleableField.new(["AUTO", "MAN "], "f16/ded/stpt-auto");
 #var STPTcolorTF = toggleableField.new(["RED", "YEL", "GRN"], "f16/ded/stpt-color");
 var dlinkEF   = EditableField.new("instrumentation/datalink/channel", "%4d", 4);
 props.globals.initNode("f16/ded/dlnk-gps-time", 1, "BOOL");
+var dlnkGpsTimeFlashUntil = 0;
+var dlnkSyncInprogSec = 5;
+var dlnkPowerOnTime = getprop("instrumentation/datalink/power") ? (systime() - dlnkSyncInprogSec) : nil;
+setlistener("instrumentation/datalink/power", func() {
+	if (getprop("instrumentation/datalink/power")) {
+		if (dlnkPowerOnTime == nil) {
+			dlnkPowerOnTime = systime();
+		}
+	} else {
+		dlnkPowerOnTime = nil;
+	}
+}, 0, 0);
 var dlnkGpsTimeTF = toggleableField.new([1, 0], "f16/ded/dlnk-gps-time");
 dlnkGpsTimeTF.append = func(letter) {
-	if (letter != "0") { return; }
+	if (letter != "1" and letter != "2" and letter != "3" and letter != "4" and letter != "5" and letter != "6" and letter != "7" and letter != "8" and letter != "9") { return; }
 	var variant = getprop("sim/variant-id");
 	var gpsAvail = getprop("f16/avionics/power-gps") and variant != 1 and variant != 3;
 	if (!gpsAvail) { return; }
 	setprop(me.prop, getprop(me.prop) ? 0 : 1);
+	dlnkGpsTimeFlashUntil = systime() + 0.6;
 };
 var com1FrqEF = EditableField.new("instrumentation/comm[0]/frequencies/selected-mhz", "%6.2f", 6);
 var com2FrqEF = EditableField.new("instrumentation/comm[1]/frequencies/selected-mhz", "%6.2f", 6);
@@ -596,12 +609,12 @@ var dataEntryDisplay = {
 		    if (gs_num != nil) {
 		        setprop("/f16/ded/crus-req-gs", gs_num);
             }
-		    var req_gs = sprintf("%dKTS", gs_num);
+		    var req_gs = "";
 		    if (cur_wp == nil) {
 		        TOS = "";
 		    }
-		    if (gs_num == nil or cur_des == nil) {
-		        req_gs = "";
+		    if (gs_num != nil and cur_des != nil) {
+		        req_gs = sprintf("%dKTS", gs_num);
 		    }
             me.text[1] = sprintf("      TIME   %s", time);
             me.text[2] = sprintf("   DES TOS  %s", TOS);
@@ -625,16 +638,17 @@ var dataEntryDisplay = {
                 if (max > 0) {
                     maxS = sprintf("%3d "~utf8.chstr(0x2195),max);
                     var ete = getprop("autopilot/route-manager/ete");
-                    if (ete != nil and ete > 0) {
+                    var totalFuel = getprop("consumables/fuel/total-fuel-lbs");
+                    if (ete != nil and ete > 0 and totalFuel != nil) {
                         var pph = getprop("engines/engine[0]/fuel-flow_pph");
                         if (pph == nil) pph = 0;
-                        var remain = getprop("consumables/fuel/total-fuel-lbs")-pph*(ete/3600);
+                        var remain = totalFuel-pph*(ete/3600);
                         fuel = sprintf("% 6dLBS",remain);
                         if (size(fuel)>9) {
                             if (remain > 0) {
                                 fuel = "999999LBS";
                             } else {
-                                fuel = "-99999LBS";
+                                fuel = "-9999LBS";
                             }
                         }
                     }
@@ -643,28 +657,25 @@ var dataEntryDisplay = {
                 var stpt = steerpoints.getCurrent();
                 maxS = sprintf("%3d "~utf8.chstr(0x2195),stnum);
                 var ete = steerpoints.getCurrentETA();
-                if (ete != nil and ete > 0) {
+                var totalFuel = getprop("consumables/fuel/total-fuel-lbs");
+                if (ete != nil and ete > 0 and totalFuel != nil) {
                     var pph = getprop("engines/engine[0]/fuel-flow_pph");
                     if (pph == nil) pph = 0;
-                    var remain = getprop("consumables/fuel/total-fuel-lbs")-pph*(ete/3600);
+                    var remain = totalFuel-pph*(ete/3600);
                     fuel = sprintf("% 6dLBS",remain);
                     if (size(fuel)>9) {
                         if (remain > 0) {
                             fuel = "999999LBS";
                         } else {
-                            fuel = "-99999LBS";
+                            fuel = "-9999LBS";
                         }
                     }
                 }
             }
             var windkts = getprop("environment/wind-speed-kt");
             var winddir = getprop("environment/wind-from-heading-deg");
-            if (windkts == nil or winddir == nil) {
-                windkts = -1;
-                winddir = -1;
-            }
-            windkts = sprintf("%2dKTS",getprop("environment/wind-speed-kt"));
-            winddir = sprintf("%03d\xc2\xb0",getprop("environment/wind-from-heading-deg"));
+            windkts = (windkts != nil) ? sprintf("%2dKTS", windkts) : "--KTS";
+            winddir = (winddir != nil) ? sprintf("%03d\xc2\xb0", winddir) : "---\xc2\xb0";
             me.text[1] = sprintf("      STPT  %s   ",maxS);
             me.text[2] = sprintf("      FUEL   %s",fuel);#fuel remaining after getting to last steerpoint at current fuel consumption.
             me.text[3] = sprintf("                        ");
@@ -672,16 +683,19 @@ var dataEntryDisplay = {
         } elsif (crusMode == "EDR") {
             var windkts = getprop("environment/wind-speed-kt");
             var winddir = getprop("environment/wind-from-heading-deg");
-            if (windkts == nil or winddir == nil) {
-                windkts = -1;
-                winddir = -1;
+            windkts = (windkts != nil) ? sprintf("%2dKTS", windkts) : "--KTS";
+            winddir = (winddir != nil) ? sprintf("%03d\xc2\xb0", winddir) : "---\xc2\xb0";
+            var totalFuel = getprop("consumables/fuel/total-fuel-lbs");
+            var bingo = getprop("f16/settings/bingo");
+            var pph = getprop("engines/engine[0]/fuel-flow_pph");
+            var toBingoStr = "--:--:--";
+            if (pph != nil and pph > 0 and totalFuel != nil and bingo != nil) {
+                var toBingo = (totalFuel - bingo) / pph * 3600;
+                toBingoStr = steerpoints.formatTime(toBingo);
             }
-            windkts = sprintf("%2dKTS",getprop("environment/wind-speed-kt"));
-            winddir = sprintf("%03d\xc2\xb0",getprop("environment/wind-from-heading-deg"));
-            var toBingo = (getprop("consumables/fuel/total-fuel-lbs")-getprop("f16/settings/bingo"))/getprop("engines/engine[0]/fuel-flow_pph")*3600;
 
             me.text[1] = sprintf("      STPT  %s   ",me.no);
-            me.text[2] = sprintf("   TO BNGO   %s",steerpoints.formatTime(toBingo));
+            me.text[2] = sprintf("   TO BNGO   %s", toBingoStr);
             me.text[3] = sprintf("  OPT MACH   %s", "");
             me.text[4] = sprintf("      WIND %s %s",winddir,windkts);
         }
@@ -765,10 +779,11 @@ var dataEntryDisplay = {
 	acalMode: "GPS",
 	acalModeSelected: 1,
 	updateAcal: func() {
+		var modeStr = sprintf("%4s", me.acalMode);
 		if (me.acalModeSelected) {
-			me.text[0] = sprintf(" ACAL    *%s*      %s", me.acalMode, me.no);
+			me.text[0] = sprintf(" ACAL    *%s*     %s", modeStr, me.no);
 		} else {
-			me.text[0] = sprintf(" ACAL     %s       %s", me.acalMode, me.no);
+			me.text[0] = sprintf(" ACAL     %s      %s", modeStr, me.no);
 		}
 		me.text[1] = sprintf("          AUTO   ");
 		me.text[2] = sprintf("                 ");
@@ -910,7 +925,7 @@ var dataEntryDisplay = {
 		me.text[0] = sprintf("      MODE * NAV *   %s ",me.no);
 		me.text[1] = sprintf("                        ");
 	if (getprop("sim/variant-id") == 2) {
-			me.text[2] = sprintf("      AACMI RECORD      ", date);
+			me.text[2] = sprintf("      AACMI RECORD      ");
 		} else {
 			me.text[2] = sprintf("                        ");
 		}
@@ -995,7 +1010,7 @@ var dataEntryDisplay = {
 
 		var gpsTimeStr = " OFF ";
 		if (gpsAvail) {
-			var star = backgroundChar("*"); # inverted '*' (0xFB75) from dedFuncs.nas
+			var star = (systime() < dlnkGpsTimeFlashUntil) ? backgroundChar("*") : "*"; # inverted '*' (0xFB75) briefly on toggle
 			gpsTimeStr = gpsTimeOn ? (star ~ "ON" ~ star ~ " ") : (star ~ "OFF" ~ star);
 		}
 
@@ -1009,8 +1024,17 @@ var dataEntryDisplay = {
 
 		var sync = "OFF   ";
 		if (getprop("instrumentation/datalink/power")) {
-			var peers = datalink.get_connected_callsigns();
-			sync = (peers != nil and size(peers) > 0) ? "FINE  " : "COARSE";
+			if (dlnkPowerOnTime == nil) {
+				dlnkPowerOnTime = systime();
+			}
+			if ((systime() - dlnkPowerOnTime) < dlnkSyncInprogSec) {
+				sync = "INPROG";
+			} else {
+				var peers = datalink.get_connected_callsigns();
+				sync = (peers != nil and size(peers) > 0) ? "FINE  " : "COARSE";
+			}
+		} else {
+			dlnkPowerOnTime = nil;
 		}
 
 		me.text[0] = sprintf("     NET STATUS      %s", me.no);
@@ -1037,14 +1061,21 @@ var dataEntryDisplay = {
 	},
 
 	updateMagv: func() {
-		var amount = geo.normdeg180(getprop("orientation/heading-deg")-getprop("orientation/heading-magnetic-deg"));
+		var amount = getprop("/environment/magnetic-variation-deg");
+		if (amount == nil) {
+			var hdgTrue = getprop("orientation/heading-deg");
+			var hdgMag = getprop("orientation/heading-magnetic-deg");
+			if (hdgTrue != nil and hdgMag != nil) {
+				amount = geo.normdeg180(hdgTrue - hdgMag);
+			}
+		}
 		if (amount != nil) {
-			var letter = "W";
-			if (amount <0) {#no longer sure, this is correct..
-				letter = "E";
+			var letter = "E";
+			if (amount < 0) {
+				letter = "W";
 				amount = math.abs(amount);
 			}
-			me.text[2] = sprintf("         %s %.1f\xc2\xb0",letter, amount);
+			me.text[2] = sprintf("         %s%.1f\xc2\xb0",letter, amount);
 		} else {
 			me.text[2] = sprintf("         GPS OFFLINE");
 		}
@@ -1056,9 +1087,16 @@ var dataEntryDisplay = {
 
 	OFPpage: 0,
 	updateOFP: func() {
+		var serialSimple = "------";
 		var serial = getprop("/sim/model/livery/serial");
-		var splitSerial = split("-",serial);
-		var serialSimple = splitSerial[0]~splitSerial[1];
+		if (serial != nil and serial != "") {
+			var splitSerial = split("-", serial);
+			if (size(splitSerial) >= 2) {
+				serialSimple = splitSerial[0] ~ splitSerial[1];
+			} else {
+				serialSimple = serial;
+			}
+		}
 		if (me.OFPpage == 0) {
 			me.text[0] = sprintf("         OFP1        %s",me.no);
 			me.text[1] = sprintf("  UFC  P07A   FCR  7010");
@@ -1153,17 +1191,27 @@ var dataEntryDisplay = {
 		if (getprop("f16/avionics/power-gps")) {
 			if (me.GPSpage == 0) {
 				var date = sprintf("%02.0f", getprop("/sim/time/utc/month")) ~ "/" ~ sprintf("%02.0f", getprop("/sim/time/utc/day")) ~ "/" ~ right(sprintf("%s", getprop("/sim/time/utc/year")), 2);
+				var gs = getprop("/instrumentation/gps/indicated-ground-speed-kt");
+				var mtrk = getprop("/instrumentation/gps/indicated-track-magnetic-deg");
+				var gsStr = (gs != nil) ? sprintf("%-4dKTS", gs) : "--- KTS";
+				var mtrkStr = (mtrk != nil) ? sprintf("%03d\xc2\xb0", mtrk) : "---\xc2\xb0";
 				me.text[0] = sprintf(" GPS INIT1   DSPL/ENTR");
 				me.text[1] = sprintf("      TIME   %s    ", getprop("/sim/time/gmt-string"));
 				me.text[2] = sprintf("  MM/DD/YY   %s    ", date);
-				me.text[3] = sprintf("       G/S   %-4dKTS", getprop("/instrumentation/gps/indicated-ground-speed-kt"));
-				me.text[4] = sprintf("      MTRK   %03d\xc2\xb0", getprop("/instrumentation/gps/indicated-track-magnetic-deg"));
+				me.text[3] = sprintf("       G/S   %s", gsStr);
+				me.text[4] = sprintf("      MTRK   %s", mtrkStr);
 			} else {
+				var lat = getprop("/instrumentation/gps/indicated-latitude-deg");
+				var lon = getprop("/instrumentation/gps/indicated-longitude-deg");
+				var alt = getprop("/instrumentation/gps/indicated-altitude-ft");
+				var latStr = (lat != nil) ? convertDegreeToStringLat(lat) : "";
+				var lonStr = (lon != nil) ? convertDegreeToStringLon(lon) : "";
+				var altStr = (alt != nil) ? sprintf("%5d", alt) : "-----";
 				me.text[0] = sprintf(" GPS INIT2   DSPL/ENTR");
 				me.text[1] = sprintf("                        ");
-				me.text[2] = sprintf("       LAT   %s    ", convertDegreeToStringLat(getprop("/instrumentation/gps/indicated-latitude-deg")));
-				me.text[3] = sprintf("       LON   %s", convertDegreeToStringLat(getprop("/instrumentation/gps/indicated-longitude-deg")));
-				me.text[4] = sprintf("       ALT   %5dFT", getprop("/instrumentation/gps/indicated-altitude-ft"));
+				me.text[2] = sprintf("       LAT   %s    ", latStr);
+				me.text[3] = sprintf("       LON   %s", lonStr);
+				me.text[4] = sprintf("       ALT   %sFT", altStr);
 			}
 		} else {
 			me.text[0] = sprintf(" GPS OFFLINE   DSPL/ENTR");
@@ -1279,10 +1327,11 @@ var dataEntryDisplay = {
     		mc1 = "ON";
 		}
 		var mcid = getprop("instrumentation/transponder/id-code");
+		var mcidStr = (mcid != nil and num(mcid) != nil) ? sprintf("%04d", num(mcid)) : "----";
 		me.text[0] = sprintf("IFF        MAN       %s ", me.no);# Should have ON between IFF and MAN. But I moved it beside the channels, until we get more transponder/iff in cockpit.
 		me.text[1] = sprintf("                        ");
 		me.text[2] = sprintf("M1       OFF M4%s%s ", pIFF1.vector[2].getText(), pIFF1.vector[3].getText());
-		me.text[3] = sprintf("M2       OFF MC %s  %s ",mcid,mc1);
+		me.text[3] = sprintf("M2       OFF MC %s  %s ", mcidStr, mc1);
 		me.text[4] = sprintf("M3%s%s    MS  %s     ", pIFF1.vector[0].getText(), pIFF1.vector[1].getText(),ms1);
 	},
 	updateIFF2: func() {
@@ -1330,17 +1379,13 @@ var dataEntryDisplay = {
 				frnd = 1;
 			}
 		}
-		if (frnd == 2) {
-			friend = "WINGMAN";
-		} elsif (frnd == 1) {
+		if (frnd == 1) {
 			friend = "DLINK";
-		} elsif (frnd == 3) {
-			friend = "DL-FRND";
 		} elsif (sign != "") {
 			friend = "NO CONN";
 		}
 
-		var id_line = (squawk != "") ? sprintf("ID   %-7s   M4  %s", sign, squawk) : sprintf("ID   %s", sign);
+		var id_line = (squawk != "") ? sprintf("ID   %-7s   M3  %s", sign, squawk) : sprintf("ID   %s", sign);
 
 		me.text[0] = sprintf("       SCAN INTG        ");
 		me.text[1] = sprintf("                        ");
@@ -1639,12 +1684,12 @@ setlistener("f16/avionics/rtn-seq", func() {
 		}
 
 		if (dataEntryDisplay.page == pACAL and dataEntryDisplay.acalModeSelected) {
-			if (dataEntryDisplay.acalMode == " GPS") {
-				dataEntryDisplay.acalMode = " DTS";
-			} elsif (dataEntryDisplay.acalMode == " DTS") {
+			if (dataEntryDisplay.acalMode == "GPS") {
+				dataEntryDisplay.acalMode = "DTS";
+			} elsif (dataEntryDisplay.acalMode == "DTS") {
 				dataEntryDisplay.acalMode = "BOTH";
 			} else {
-				dataEntryDisplay.acalMode = " GPS";
+				dataEntryDisplay.acalMode = "GPS";
 			}
 			return;
 		}
