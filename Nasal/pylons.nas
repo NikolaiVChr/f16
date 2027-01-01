@@ -1238,13 +1238,13 @@ var b20_a2a_qra = func {
     if (fcs != nil and (getprop("payload/armament/msg") == 0 or getprop("fdm/jsbsim/gear/unit[0]/WOW"))) {
     	damage.damageLog.push("Quick reaction alert loadout mounted");
         pylon1.loadSet(pylonSets.aim120WT);
-        pylon2.loadSet(pylonSets.aim9m);
+        pylon2.loadSet(pylonSets.aim9x);
         pylon3.loadSet(pylonSets.empty);
         pylon4.loadSet(pylonSets.fuel37L);
         pylon5.loadSet(pylonSets.empty);
         pylon6.loadSet(pylonSets.fuel37R);
         pylon7.loadSet(pylonSets.empty);
-        pylon8.loadSet(pylonSets.aim9m);
+        pylon8.loadSet(pylonSets.aim9x);
         pylon9.loadSet(pylonSets.aim120WT);
         pylon10.loadSet(pylonSets.empty);
         pylon11.loadSet(pylonSets.empty);
@@ -1703,7 +1703,7 @@ var b50_a2a_ap = func {
         pylon5.loadSet(pylonSets.podEcm131);
         pylon6.loadSet(pylonSets.fuel37R);
         pylon7.loadSet(pylonSets.empty);
-        pylon8.loadSet(pylonSets.aim9m);
+        pylon8.loadSet(pylonSets.aim9x);
         pylon9.loadSet(pylonSets.aim120WT);
         if (block == 5) {
             pylon10.loadSet(pylonSets.podSAtp);
@@ -1731,8 +1731,13 @@ var b40_a2a_eap = func {
         pylon7.loadSet(pylonSets.aim120);
         pylon8.loadSet(pylonSets.aim9x);
         pylon9.loadSet(pylonSets.aim120WT);
-        pylon10.loadSet(pylonSets.podLite);
-        pylon11.loadSet(pylonSets.empty);
+        if (block == 5) {
+            pylon10.loadSet(pylonSets.podLite);
+            pylon11.loadSet(pylonSets.podHarm);
+        } else {
+            pylon10.loadSet(pylonSets.podLite);
+            pylon11.loadSet(pylonSets.empty);
+        }
         f16.reloadCannon();
     } else {
       screen.log.write(f16.msgB);
