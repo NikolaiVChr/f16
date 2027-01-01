@@ -853,27 +853,39 @@ var dataEntryDisplay = {
 
 	NAVpage: 0,
 	updateNav: func() {
-		var days = 31 - getprop("/sim/time/utc/day");
+		var year = getprop("/sim/time/utc/year");
+		var month = getprop("/sim/time/utc/month");
+		var day = getprop("/sim/time/utc/day");
+		var days = nil;
+		var daysStr = "--";
+		if (year != nil and month != nil and day != nil and month >= 1 and month <= 12) {
+			var y = int(year);
+			var m = int(month);
+			var d = int(day);
+			var isLeap = (y == int(y / 4) * 4 and y != int(y / 100) * 100) or (y == int(y / 400) * 400);
+			var daysInMonth = [31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+			days = daysInMonth[m - 1] - d;
+			if (days < 0) days = 0;
+			daysStr = sprintf("%2d", days);
+		}
 		var GPSstatus = "";
 		var keyString = "";
 		if (getprop("f16/avionics/power-gps")) {
 			GPSstatus = "HIGH";
-			if (days == 0) {
-				keyString = "EXPIRE AT 2400 HOURS";
-			} else {
-				keyString = "KEY VALID";
+			if (days != nil) {
+				keyString = (days == 0) ? "EXPIRE AT 2400 HRS" : "KEY VALID";
 			}
 		}
 		if (me.NAVpage == 0) {
-			me.text[0] = sprintf("     NAV STATUS      %s  ",me.no);
-			me.text[1] = sprintf(" SYS ACCUR    HIGH       ");
-			me.text[2] = sprintf(" GPS ACCUR    %s         ", GPSstatus);
-			me.text[3] = sprintf(" MSN DUR      %s  DAYS   ", days);
-			me.text[4] = sprintf(" %s", keyString);
+			me.text[0] = sprintf("     NAV STATUS      %s  ", me.no);
+			me.text[1] = sprintf(" SYS ACCUR    HIGH      ");
+			me.text[2] = sprintf(" GPS ACCUR    %-4s      ", GPSstatus);
+			me.text[3] = sprintf(" MSN DUR      %s  DAYS  ", daysStr);
+			me.text[4] = sprintf(" %-23s", keyString);
 		} elsif (me.NAVpage == 1) {
-			me.text[0] = sprintf("    NAV COMMANDS     %s ",me.no);
+			me.text[0] = sprintf("    NAV COMMANDS     %s ", me.no);
 			me.text[1] = sprintf("                        ");
-			me.text[2] = sprintf("FILTER MODES  AUTO      ");
+			me.text[2] = sprintf("FILTER MODE   AUTO      ");
 			me.text[3] = sprintf("     RESET   GPS        ");
 			me.text[4] = sprintf("   ZEROIZE   GPS        ");
 		}
