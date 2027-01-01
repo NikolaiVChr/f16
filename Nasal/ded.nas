@@ -26,6 +26,15 @@ var STPTtypeTF = toggleableField.new(["   ", " 2 ", " 5 ", " 6 ", " 11", " 20", 
 var STPTauto = toggleableField.new(["AUTO", "MAN "], "f16/ded/stpt-auto");
 #var STPTcolorTF = toggleableField.new(["RED", "YEL", "GRN"], "f16/ded/stpt-color");
 var dlinkEF   = EditableField.new("instrumentation/datalink/channel", "%4d", 4);
+props.globals.initNode("f16/ded/dlnk-gps-time", 1, "BOOL");
+var dlnkGpsTimeTF = toggleableField.new([1, 0], "f16/ded/dlnk-gps-time");
+dlnkGpsTimeTF.append = func(letter) {
+	if (letter != "0") { return; }
+	var variant = getprop("sim/variant-id");
+	var gpsAvail = getprop("f16/avionics/power-gps") and variant != 1 and variant != 3;
+	if (!gpsAvail) { return; }
+	setprop(me.prop, getprop(me.prop) ? 0 : 1);
+};
 var com1FrqEF = EditableField.new("instrumentation/comm[0]/frequencies/selected-mhz", "%6.2f", 6);
 var com2FrqEF = EditableField.new("instrumentation/comm[1]/frequencies/selected-mhz", "%6.2f", 6);
 var com1SFrqEF = EditableField.new("instrumentation/comm[0]/frequencies/standby-mhz", "%6.2f", 6);
@@ -53,7 +62,7 @@ var pMODE  = EditableFieldPage.new(16);
 var pVRP   = EditableFieldPage.new(17);
 var pINTG  = EditableFieldPage.new(18);
 var pDLNK  = EditableFieldPage.new(19, [dlinkEF]);
-var pDLNK2 = EditableFieldPage.new(37);
+var pDLNK2 = EditableFieldPage.new(37, [dlnkGpsTimeTF]);
 
 var pMISC  = EditableFieldPage.new(201);
 var pCORR  = EditableFieldPage.new(20);
@@ -980,11 +989,35 @@ var dataEntryDisplay = {
 	},
 
 	updateDlnk2: func() {
-		me.text[0] = sprintf("     NET STATUS      %s",me.no);
-		me.text[1] = sprintf("GPS TIME ON            ");
-		me.text[2] = sprintf("    TIME               ");
+		var variant = getprop("sim/variant-id");
+		var gpsAvail = getprop("f16/avionics/power-gps") and variant != 1 and variant != 3;
+		var gpsTimeOn = gpsAvail and getprop("f16/ded/dlnk-gps-time");
+
+		var gpsTimeStr = " OFF ";
+		if (gpsAvail) {
+			var star = backgroundChar("*"); # inverted '*' (0xFB75) from dedFuncs.nas
+			gpsTimeStr = gpsTimeOn ? (star ~ "ON" ~ star ~ " ") : (star ~ "OFF" ~ star);
+		}
+
+		var time = "";
+		if (!gpsTimeOn) {
+			time = getprop("/sim/time/gmt-string");
+			if (time == nil or time == "") {
+				time = "--:--:--";
+			}
+		}
+
+		var sync = "OFF   ";
+		if (getprop("instrumentation/datalink/power")) {
+			var peers = datalink.get_connected_callsigns();
+			sync = (peers != nil and size(peers) > 0) ? "FINE  " : "COARSE";
+		}
+
+		me.text[0] = sprintf("     NET STATUS      %s", me.no);
+		me.text[1] = sprintf("GPS TIME%s          ", gpsTimeStr);
+		me.text[2] = sprintf("    TIME %-8s      ", time);
 		me.text[3] = sprintf("     NTR OFF           ");
-		me.text[4] = sprintf("    SYNC FINE          ");
+		me.text[4] = sprintf("    SYNC %s        ", sync);
 	},
 
 	updateMisc: func() {
