@@ -106,9 +106,9 @@ var wp_num_curr = 0;
 var des_tos_last = nil;
 
 
-var modeSDeci = 65535*rand();
-var modeS_PERM  = "AE"~sprintf("%4X", modeSDeci);
-var modeS_OPER  = sprintf("%8o", modeSDeci+11403264);
+var modeSDeci = int(65536 * rand());
+var modeS_PERM  = "AE" ~ sprintf("%04X", modeSDeci);
+var modeS_OPER  = sprintf("%08o", modeSDeci + 11403264);
 
 #setlistener("f16/ded/crus-des-tos", func() {
     # Gonna assume it's cheaper to just write instead of check if we need to
@@ -1396,12 +1396,14 @@ var dataEntryDisplay = {
 
 	updateIFF3: func() {
 		var ownid = getprop("sim/multiplay/callsign");
+		if (ownid == nil) ownid = "";
+		if (size(ownid) > 14) ownid = left(ownid, 14);
 
 		me.text[0] = sprintf("         MODE S      %s ", me.no);
-		me.text[1] = sprintf("      ID  %s     ",ownid);
+		me.text[1] = sprintf("      ID  %-14s", ownid);
 		me.text[2] = sprintf("                        ");
-		me.text[3] = sprintf("OPER  ADDR    16385     ");
-		me.text[4] = sprintf("PERM  ADDR  2024108  HEX");
+		me.text[3] = sprintf("OPER  ADDR  %s OCT", modeS_OPER);
+		me.text[4] = sprintf("PERM  ADDR    %s HEX", modeS_PERM);
 	},
 };
 
