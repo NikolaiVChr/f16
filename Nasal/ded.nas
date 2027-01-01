@@ -53,6 +53,7 @@ var pMODE  = EditableFieldPage.new(16);
 var pVRP   = EditableFieldPage.new(17);
 var pINTG  = EditableFieldPage.new(18);
 var pDLNK  = EditableFieldPage.new(19, [dlinkEF]);
+var pDLNK2 = EditableFieldPage.new(37);
 
 var pMISC  = EditableFieldPage.new(201);
 var pCORR  = EditableFieldPage.new(20);
@@ -208,6 +209,8 @@ var dataEntryDisplay = {
 			me.updateIntg();
 		} elsif (me.page == pDLNK) {
 			me.updateDlnk();
+		} elsif (me.page == pDLNK2) {
+			me.updateDlnk2();
 		} elsif (me.page == pMISC) {
 			me.updateMisc();
 		} elsif (me.page == pCORR) {
@@ -928,7 +931,6 @@ var dataEntryDisplay = {
 	},
 
 	updateDlnk: func() {
-
 		if (getprop("instrumentation/datalink/power")) {
 			var csl = []~datalink.get_connected_callsigns();
 			var idl = []~datalink.get_connected_indices();
@@ -975,6 +977,14 @@ var dataEntryDisplay = {
 			me.text[3] = sprintf("                        ");
 			me.text[4] = sprintf("                        ");
 		}
+	},
+
+	updateDlnk2: func() {
+		me.text[0] = sprintf("     NET STATUS      %s",me.no);
+		me.text[1] = sprintf("GPS TIME ON            ");
+		me.text[2] = sprintf("    TIME               ");
+		me.text[3] = sprintf("     NTR OFF           ");
+		me.text[4] = sprintf("    SYNC FINE          ");
 	},
 
 	updateMisc: func() {
@@ -1477,6 +1487,21 @@ setlistener("f16/avionics/rtn-seq", func() {
 				dataEntryDisplay.page.vector[dataEntryDisplay.page.selectedIndex()].reset();
 			}
 			dataEntryDisplay.page = pIFF1;
+			return;
+		}
+
+		if (dataEntryDisplay.page == pDLNK) {
+			if (size(dataEntryDisplay.page.vector) != 0) {
+				dataEntryDisplay.page.vector[dataEntryDisplay.page.selectedIndex()].reset();
+			}
+			dataEntryDisplay.page = pDLNK2;
+			return;
+		}
+		if (dataEntryDisplay.page == pDLNK2) {
+			if (size(dataEntryDisplay.page.vector) != 0) {
+				dataEntryDisplay.page.vector[dataEntryDisplay.page.selectedIndex()].reset();
+			}
+			dataEntryDisplay.page = pDLNK;
 			return;
 		}
 
